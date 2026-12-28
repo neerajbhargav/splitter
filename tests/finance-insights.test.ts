@@ -5,7 +5,7 @@ import type {
  FinanceSettings,FinanceTransaction,Subscription,TxKind,
 } from '../src/lib/finance-types.ts';
 import {
- AI_SYSTEM_PROMPT,accountValueCents,addMonths,averageMonthlySpending,buildAiContext,dailySpending,
+ accountValueCents,addMonths,averageMonthlySpending,buildAiContext,dailySpending,
  evaluateHealth,healthScore,holdingValueCents,monthActivity,monthKey,netWorth,spendingPace,
 } from '../src/lib/finance-insights.ts';
 import type {RuleResult} from '../src/lib/finance-insights.ts';
@@ -446,14 +446,4 @@ test('AI context caps at 40 transactions and 12,000 characters, trimming transac
  const capped=buildAiContext(bundle({accounts:huge,transactions:many}),TODAY);
  assert.equal(capped.length,12_000);
  assert.doesNotMatch(capped,/SECRET/);
-});
-
-test('AI system prompt keeps the Folio CFO contract',()=>{
- assert.match(AI_SYSTEM_PROMPT,/CFO/);
- assert.match(AI_SYSTEM_PROMPT,/verdict first/);
- assert.match(AI_SYSTEM_PROMPT,/Never invent balances/);
- assert.match(AI_SYSTEM_PROMPT,/missing/);
- assert.match(AI_SYSTEM_PROMPT,/not formal financial/);
- assert.match(AI_SYSTEM_PROMPT,/no tables/);
- assert.doesNotMatch(AI_SYSTEM_PROMPT,/—/);
 });

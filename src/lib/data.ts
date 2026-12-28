@@ -18,7 +18,8 @@ export function friendly(msg: string): string {
   return msg.replace(/^ERROR:\s*/, "");
 }
 
-/** PostgREST caps responses at 1000 rows, so page through. */
+/** PostgREST caps responses at 1000 rows, so page through. Every paged query must sort by id last: rows that tie on
+ *  the other columns can come back in a different order for each page, which drops some and repeats others. */
 async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<PgResult<T[]>>): Promise<T[]> {
   const out: T[] = [];
   const size = 1000;
@@ -47,7 +48,7 @@ export async function loadGroup(gid: string): Promise<GroupBundle | null> {
     sb().from("group_members").select("*").eq("group_id", gid).order("created_at"),
     fetchAll<Expense>((a, b) =>
       sb().from("expenses").select(EXPENSE_COLS).eq("group_id", gid)
-        .order("expense_date", { ascending: false }).order("created_at", { ascending: false }).range(a, b)),
+        .order("expense_date", { ascending: false }).order("created_at", { ascending: false }).order("id").range(a, b)),
     sb().from("activity").select("*").eq("group_id", gid).order("created_at", { ascending: false }).limit(150),
     sb().from("profiles").select("*"),
     sb().from("upcoming_bills").select("*, upcoming_bill_shares(*)").eq("group_id", gid).eq("status", "upcoming")
@@ -74,7 +75,7 @@ export async function loadOverview(activityLimit = 40): Promise<Overview> {
     sb().from("group_members").select("*").order("created_at"),
     fetchAll<Expense>((a, b) =>
       sb().from("expenses").select(EXPENSE_COLS).is("deleted_at", null)
-        .order("expense_date", { ascending: false }).range(a, b)),
+        .order("expense_date", { ascending: false }).order("id").range(a, b)),
     sb().from("activity").select("*").order("created_at", { ascending: false }).limit(activityLimit),
     sb().from("profiles").select("*"),
     sb().from("upcoming_bills").select("*, upcoming_bill_shares(*)").eq("status", "upcoming")
